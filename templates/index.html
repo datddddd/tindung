@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Dự đoán phê duyệt thẻ tín dụng</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        .container { max-width: 1000px; } /* Mở rộng container để chứa bảng */
+        .card { border-radius: 1rem; }
+        .performance-table th { background-color: #0d6efd; color: white; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <h2 class="text-center text-primary mb-4">Dự đoán phê duyệt thẻ tín dụng 💳</h2>
+
+    <div class="card p-4 shadow mb-4">
+        <h5 class="text-center text-secondary mb-3">📊 Hiệu suất các Mô hình đã Huấn luyện</h5>
+        {% if not is_system_ready %}
+            <div class="alert alert-warning text-center" role="alert">
+                ⚠️ **Cảnh báo:** Không tìm thấy các file mô hình (.pkl). Chỉ hiển thị dữ liệu mẫu.
+            </div>
+        {% endif %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped text-center performance-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2">Mô hình</th>
+                        <th colspan="3">Chỉ số Hiệu suất</th>
+                        <th colspan="2">Ma trận Nhầm lẫn (CM)</th>
+                        <th rowspan="2">Thông tin (Entropy/Cấu trúc)</th>
+                    </tr>
+                    <tr>
+                        <th>AUC</th>
+                        <th>Accuracy</th>
+                        <th>F1-Score</th>
+                        <th>TN/FP (0/1)</th>
+                        <th>FN/TP (0/1)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for name, result in model_results.items() %}
+                    <tr>
+                        <td class="fw-bold">{{ name }}</td>
+                        <td class="text-primary">{{ '%.4f' | format(result.AUC) }}</td>
+                        <td>{{ '%.4f' | format(result.Accuracy) }}</td>
+                        <td>{{ '%.4f' | format(result['F1-Score']) }}</td>
+                        <td>{{ result.CM[0][0] }} / {{ result.CM[0][1] }}</td>
+                        <td>{{ result.CM[1][0] }} / {{ result.CM[1][1] }}</td>
+                        <td class="small text-muted">{{ result.Info }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-end text-muted mt-2">*CM: [[TN, FP], [FN, TP]]. TN: True Negative (Duyệt đúng), TP: True Positive (Từ chối đúng).</small>
+    </div>
+    <form id="predictForm" class="card p-4 shadow">
+        <div class="row">
+            <div class="col-md-12 mb-4">
+                <label class="form-label fw-bold">Chọn Mô hình Dự đoán</label>
+                <select name="model_name" class="form-control" required>
+                    <option value="model_rf.pkl">Random Forest</option>
+                    <option value="model_lr.pkl">Logistic Regression</option>
+                    <option value="model_dt.pkl">Decision Tree</option>
+                    <option value="model_knn.pkl">K-Nearest Neighbors (KNN)</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Giới tính (CODE_GENDER)</label>
+                <input name="CODE_GENDER" class="form-control" placeholder="M hoặc F" value="F">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Có ô tô (FLAG_OWN_CAR)</label>
+                <input name="FLAG_OWN_CAR" class="form-control" placeholder="Y hoặc N" value="N">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Có nhà riêng (FLAG_OWN_REALTY)</label>
+                <input name="FLAG_OWN_REALTY" class="form-control" placeholder="Y hoặc N" value="Y">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Số con (CNT_CHILDREN)</label>
+                <input name="CNT_CHILDREN" class="form-control" type="number" value="0">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Thu nhập (AMT_INCOME_TOTAL)</label>
+                <input name="AMT_INCOME_TOTAL" class="form-control" type="number" value="180000">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Loại công việc (NAME_INCOME_TYPE)</label>
+                <input name="NAME_INCOME_TYPE" class="form-control" placeholder="Working, Pensioner,..." value="Working">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Trình độ học vấn (NAME_EDUCATION_TYPE)</label>
+                <input name="NAME_EDUCATION_TYPE" class="form-control" placeholder="Higher education,..." value="Higher education">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Tình trạng hôn nhân (NAME_FAMILY_STATUS)</label>
+                <input name="NAME_FAMILY_STATUS" class="form-control" placeholder="Married,..." value="Married">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Số thành viên gia đình (CNT_FAM_MEMBERS)</label>
+                <input name="CNT_FAM_MEMBERS" class="form-control" type="number" value="2">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Số ngày làm việc (DAYS_EMPLOYED)</label>
+                <input name="DAYS_EMPLOYED" class="form-control" type="number" value="-3000">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Có điện thoại (FLAG_MOBIL)</label>
+                <input name="FLAG_MOBIL" class="form-control" type="number" value="1">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Có email (FLAG_EMAIL)</label>
+                <input name="FLAG_EMAIL" class="form-control" type="number" value="0">
+            </div>
+        </div>
+        <button class="btn btn-success mt-4 w-100" type="submit">Dự đoán</button>
+    </form>
+
+    <div class="mt-4 text-center p-3 card shadow-sm">
+        <h4 id="result" class="text-danger fw-bold"></h4>
+        <small id="model_used_info" class="text-muted"></small>
+    </div>
+</div>
+
+<script>
+// Logic dự đoán (giữ nguyên)
+document.getElementById("predictForm").onsubmit = async function(e){
+    e.preventDefault();
+    const resultElement = document.getElementById("result");
+    const modelInfoElement = document.getElementById("model_used_info");
+    
+    resultElement.innerHTML = 'Đang dự đoán...';
+    modelInfoElement.innerHTML = '';
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    try {
+        const res = await fetch("/predict", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        
+        if (res.ok) {
+            // Thay đổi màu sắc dựa trên kết quả
+            if (result.approval.includes('DUYỆT')) {
+                resultElement.className = 'text-success fw-bold';
+            } else {
+                resultElement.className = 'text-danger fw-bold';
+            }
+            
+            resultElement.innerHTML = result.approval;
+            modelInfoElement.innerHTML = `(Mô hình ${result.model_used} | ${result.probability})`;
+        } else {
+            // Xử lý lỗi server
+            resultElement.className = 'text-warning fw-bold';
+            resultElement.innerHTML = 'LỖI DỰ ĐOÁN: ' + (result.error || 'Server không phản hồi.');
+            modelInfoElement.innerHTML = '';
+        }
+    } catch (error) {
+        // Xử lý lỗi mạng
+        resultElement.className = 'text-warning fw-bold';
+        resultElement.innerHTML = 'LỖI KẾT NỐI: Không thể gửi yêu cầu.';
+        modelInfoElement.innerHTML = '';
+    }
+}
+</script>
+</body>
+</html>

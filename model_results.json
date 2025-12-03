@@ -1,0 +1,70 @@
+{
+    "Logistic Regression": {
+        "file": "model_lr.pkl",
+        "AUC": 0.566,
+        "Accuracy": 0.5778,
+        "F1-Score": 0.0405,
+        "CM": [
+            [
+                4148,
+                3021
+            ],
+            [
+                58,
+                65
+            ]
+        ],
+        "Info": "Kh\u00f4ng \u00e1p d\u1ee5ng"
+    },
+    "Decision Tree": {
+        "file": "model_dt.pkl",
+        "AUC": 0.5311,
+        "Accuracy": 0.6101,
+        "F1-Score": 0.0353,
+        "CM": [
+            [
+                4397,
+                2772
+            ],
+            [
+                71,
+                52
+            ]
+        ],
+        "Info": "Criterion: Entropy, Max Depth: 5, N_Leaves: 16"
+    },
+    "Random Forest": {
+        "file": "model_rf.pkl",
+        "AUC": 0.7742,
+        "Accuracy": 0.9517,
+        "F1-Score": 0.2072,
+        "CM": [
+            [
+                6894,
+                275
+            ],
+            [
+                77,
+                46
+            ]
+        ],
+        "Info": "Criterion: Entropy, Avg Max Depth: 27.67"
+    },
+    "KNN": {
+        "file": "model_knn.pkl",
+        "AUC": 0.6714,
+        "Accuracy": 0.9824,
+        "F1-Score": 0.0,
+        "CM": [
+            [
+                7164,
+                5
+            ],
+            [
+                123,
+                0
+            ]
+        ],
+        "Info": "Kh\u00f4ng \u00e1p d\u1ee5ng"
+    }
+}
